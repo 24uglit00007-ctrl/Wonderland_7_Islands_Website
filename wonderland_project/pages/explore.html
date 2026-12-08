@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Islands — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+
+  <main class="container page-transition">
+    <div class="section-header">
+      <div class="section-pill">🗺️ 7 Magical Floating Realms</div>
+      <h1>Explore the Islands of Wonderland</h1>
+      <p>Switch between <strong>For Children</strong> and <strong>For Teenagers</strong> adventure tracks, inspect island progress, and launch into any floating realm.</p>
+
+      <div class="age-filter-bar">
+        <button class="age-tab active" data-age="all" onclick="renderExplore('all', this)">🌟 All Islands & Games</button>
+        <button class="age-tab" data-age="children" onclick="renderExplore('children', this)">🧸 For Children</button>
+        <button class="age-tab" data-age="teenagers" onclick="renderExplore('teenagers', this)">🚀 For Teenagers</button>
+      </div>
+    </div>
+
+    <div class="islands-grid" id="explore-grid"></div>
+  </main>
+
+  <div id="wonderland-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth-db.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("explore", "../");
+
+    async function renderExplore(ageFilter = "all", btn = null) {
+      if (btn) {
+        document.querySelectorAll(".age-tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const user = await WONDER_DB.getCurrentUser();
+      const grid = document.getElementById("explore-grid");
+      grid.innerHTML = "";
+
+      WONDERLAND_DATA.islands.forEach(island => {
+        const games = ageFilter === "all"
+          ? island.games
+          : island.games.filter(g => g.ageGroup === ageFilter);
+
+        if (ageFilter !== "all" && games.length === 0) return;
+
+        const totalLvl = island.games.reduce((acc, g) => acc + g.levels.length, 0);
+        const doneLvl = island.games.reduce((acc, g) =>
+          acc + g.levels.filter(l => user && user.completedLevels && user.completedLevels[`${g.id}:${l.level}`]).length, 0);
+        const pct = Math.round((doneLvl / totalLvl) * 100);
+
+        const card = document.createElement("div");
+        card.className = "island-orb-card";
+        card.innerHTML = `
+          <div class="island-art-wrapper">
+            <span class="island-badge-num">Island ${island.number} • ${pct}% Complete</span>
+            <img src="../${island.image}" alt="${island.name}">
+          </div>
+          <h3 style="font-size:1.55rem; color:#fde047;">${island.stampIcon} ${island.name}</h3>
+          <p style="color:#f9a8d4; font-weight:700; font-size:0.88rem;">${island.subtitle}</p>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="text-align:left; margin:0.9rem 0;">
+            ${games.map(g => `
+              <div style="background:rgba(15,23,42,0.55); padding:0.55rem 0.85rem; border-radius:16px; margin-bottom:0.45rem; display:flex; justify-content:space-between; align-items:center;">
+                <span>${g.icon} <strong>${g.name}</strong></span>
+                <span class="age-pill ${g.ageGroup === 'children' ? 'kids' : 'teens'}">${g.ageGroup === 'children' ? 'Children' : 'Teenagers'}</span>
+              </div>
+            `).join("")}
+          </div>
+          <a href="island.html?id=${island.id}" class="btn btn-gold" style="width:100%;">🚀 Enter Island Portal</a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    renderExplore("all");
+  </script>
+</body>
+</html>

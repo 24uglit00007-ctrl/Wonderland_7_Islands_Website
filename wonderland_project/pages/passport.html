@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wonder Passport & Collection — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+  <main class="container page-transition" id="passport-main"></main>
+  <div id="wonderland-footer"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/auth-db.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("passport", "../");
+    (async () => {
+      const user = await WONDER_DB.getCurrentUser();
+      const allRewards = getAllCatalogRewards();
+      const unlockedMap = (user && user.unlockedRewards) || {};
+      const stampsMap = (user && user.passportStamps) || {};
+      const unlockedCount = Object.keys(unlockedMap).length;
+      document.getElementById("passport-main").innerHTML = `
+        <div class="passport-book" style="margin-bottom:2.5rem;">
+          <div class="section-header" style="margin-bottom:1.2rem;">
+            <div class="section-pill">🛂 Official Sky Realm Travel Document</div>
+            <h1>Wonder Passport</h1>
+            <p>Earn an official stamp on each of the 7 Floating Islands.</p>
+          </div>
+          <div class="stamp-grid">
+            ${WONDERLAND_DATA.islands.map(isl => {
+              const stampedDate = stampsMap[isl.id];
+              return `<div class="passport-stamp ${stampedDate ? 'stamped' : ''}">
+                <div style="font-size:2.4rem;">${isl.stampIcon}</div>
+                <h4 style="color:#fde047;">${isl.name}</h4>
+                <p style="font-size:0.8rem; color:${stampedDate ? '#6ee7b7' : '#94a3b8'};">${stampedDate ? `✅ Stamped: ${stampedDate}` : '🔒 Unvisited'}</p>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="section-header">
+          <div class="section-pill">🎒 My Wonderland Collection</div>
+          <h2>All Magical Treasures (${unlockedCount} / ${allRewards.length} Unlocked)</h2>
+        </div>
+        <div class="rewards-catalog-grid">
+          ${allRewards.map(r => {
+            const dateEarned = unlockedMap[r.id];
+            return `<div class="reward-item-card ${dateEarned ? 'unlocked' : 'locked'}">
+              <div style="font-size:2.5rem; margin-bottom:0.4rem;">${dateEarned ? r.icon : '🔒'}</div>
+              <h4 style="color:${dateEarned ? '#fde047' : '#cbd5e1'};">${r.name}</h4>
+              <div style="font-size:0.78rem; color:#f9a8d4; font-weight:700;">${r.islandName} • ${r.gameName} (${r.level})</div>
+              <p style="font-size:0.83rem; color:#e2e8f0; margin:0.4rem 0;">${r.desc}</p>
+              <span class="age-pill ${dateEarned ? 'kids' : 'teens'}">${dateEarned ? `✨ Earned ${dateEarned}` : 'Locked'}</span>
+            </div>`;
+          }).join("")}
+        </div>`;
+    })();
+  </script>
+</body>
+</html>

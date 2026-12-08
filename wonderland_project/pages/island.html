@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Island Realm — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+
+  <main class="container page-transition" id="island-main"></main>
+
+  <div id="wonderland-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth-db.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("explore", "../");
+
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id") || "wonder-world";
+      const island = WONDERLAND_DATA.islands.find(i => i.id === id) || WONDERLAND_DATA.islands[0];
+      const user = await WONDER_DB.getCurrentUser();
+
+      const totalLvl = island.games.reduce((a, g) => a + g.levels.length, 0);
+      const doneLvl = island.games.reduce((a, g) =>
+        a + g.levels.filter(l => user && user.completedLevels && user.completedLevels[`${g.id}:${l.level}`]).length, 0);
+      const isMastered = doneLvl === totalLvl;
+
+      document.title = `${island.name} — Wonderland`;
+      document.getElementById("island-main").innerHTML = `
+        <div class="glass-panel" style="margin-bottom:2rem; border-color:#fde047;">
+          <div class="grid-2" style="align-items:center;">
+            <div style="border-radius:30px; overflow:hidden; border:2px solid #fde047; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
+              <img src="../${island.image}" alt="${island.name}" style="width:100%; display:block;">
+            </div>
+            <div>
+              <div class="section-pill">🏝️ Floating Island #${island.number}</div>
+              <h1 style="font-size:2.6rem; color:#fde047; margin:0.4rem 0;">${island.stampIcon} ${island.name}</h1>
+              <p style="color:#f9a8d4; font-weight:800; font-size:1.1rem; margin-bottom:0.8rem;">${island.subtitle}</p>
+              <p style="color:#e2e8f0; line-height:1.65; margin-bottom:1.1rem;">${island.description}</p>
+              <div style="background:rgba(15,23,42,0.6); padding:1rem; border-radius:20px; border:1px solid rgba(251,191,36,0.4); margin-bottom:1rem;">
+                <strong>${island.islandMasterReward.icon} Island Mastery Relic:</strong> ${island.islandMasterReward.name}<br>
+                <span style="font-size:0.88rem; color:#cbd5e1;">${isMastered ? "✅ UNLOCKED in your Collection!" : `Complete all ${totalLvl} levels on this island (${doneLvl}/${totalLvl} done) to claim!`}</span>
+              </div>
+              <a href="explore.html" class="btn btn-glass">← Back to All 7 Islands</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-pill">🎮 Island Challenges & Levels</div>
+          <h2>Choose Your Game & Difficulty Level</h2>
+          <p>Separate tracks tailored <strong>For Children</strong> and <strong>For Teenagers</strong> — conquer all levels to master each game!</p>
+        </div>
+
+        <div class="grid-3">
+          ${island.games.map(game => {
+            const gameMastered = game.levels.every(l => user && user.completedLevels && user.completedLevels[`${game.id}:${l.level}`]);
+            return `
+              <div class="glass-panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+                    <span class="age-pill ${game.ageGroup === 'children' ? 'kids' : 'teens'}">
+                      ${game.ageGroup === 'children' ? '🧸 For Children' : '🚀 For Teenagers'}
+                    </span>
+                    ${gameMastered ? '<span class="age-pill kids">👑 Mastered</span>' : ''}
+                  </div>
+                  <h3 style="font-size:1.45rem; color:#fde047;">${game.icon} ${game.name}</h3>
+                  <p style="color:#cbd5e1; font-size:0.95rem; margin:0.5rem 0 1.1rem;">${game.desc}</p>
+                </div>
+
+                <div>
+                  <p style="font-size:0.82rem; font-weight:800; color:#f9a8d4; margin-bottom:0.5rem;">SELECT DIFFICULTY TIER:</p>
+                  <div style="display:grid; gap:0.5rem;">
+                    ${game.levels.map(lvl => {
+                      const done = user && user.completedLevels && user.completedLevels[`${game.id}:${lvl.level}`];
+                      return `
+                        <a href="level.html?island=${island.id}&game=${game.id}&level=${lvl.level}" class="btn ${done ? 'btn-glass' : 'btn-portal'}" style="justify-content:space-between; border-radius:16px;">
+                          <span>${done ? '✅' : '⚡'} ${lvl.label}</span>
+                          <span style="font-size:0.82rem; color:#fde047;">${lvl.icon} ${lvl.rewardName}</span>
+                        </a>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

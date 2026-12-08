@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorer Profile — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+  <main class="container page-transition" id="profile-root"></main>
+  <div id="wonderland-footer"></div>
+  <script src="../js/data.js"></script><script src="../js/auth-db.js"></script><script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("dashboard", "../");
+    (async () => {
+      const user = await WONDER_DB.getCurrentUser();
+      if (!user) { window.location.href = "login.html"; return; }
+      const stats = WONDER_DB.computeStats(user);
+      const unlockedAcc = WONDERLAND_DATA.avatarAccessories.filter(a => stats.unlockedRewardsCount >= a.minRewards);
+      document.getElementById("profile-root").innerHTML = `
+        <div class="glass-panel" style="max-width:600px; margin:0 auto; border-color:#fde047;">
+          <h1 style="color:#fde047; margin-bottom:1rem;">🪄 Explorer Profile & Avatar</h1>
+          <form id="prof-form">
+            <div class="form-group"><label>Display Name</label><input id="pf-name" class="form-control" value="${user.name}"></div>
+            <div class="form-group"><label>Adventure Track</label>
+              <select id="pf-age" class="form-control">
+                <option value="children" ${user.ageGroup === 'children' ? 'selected' : ''}>🧸 For Children</option>
+                <option value="teenagers" ${user.ageGroup === 'teenagers' ? 'selected' : ''}>🚀 For Teenagers</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Unlocked Accessory</label>
+              <select id="pf-acc" class="form-control">
+                ${unlockedAcc.map(a => `<option value="${a.icon}" ${user.accessory === a.icon ? 'selected' : ''}>${a.icon} ${a.name}</option>`).join("")}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-gold">💾 Save Changes</button>
+          </form>
+          <p id="pf-saved" style="color:#6ee7b7; font-weight:800; margin-top:0.8rem;"></p>
+        </div>`;
+      document.getElementById("prof-form").onsubmit = async (e) => {
+        e.preventDefault();
+        await WONDER_DB.updateProfile({
+          name: document.getElementById("pf-name").value,
+          ageGroup: document.getElementById("pf-age").value,
+          accessory: document.getElementById("pf-acc").value
+        });
+        document.getElementById("pf-saved").textContent = "✅ Saved!";
+        WONDER_UI.renderNavbar("dashboard", "../");
+      };
+    })();
+  </script>
+</body>
+</html>

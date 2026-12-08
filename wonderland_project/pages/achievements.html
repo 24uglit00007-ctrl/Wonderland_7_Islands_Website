@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achievement Wall — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+  <main class="container page-transition" id="ach-main"></main>
+  <div id="wonderland-footer"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/auth-db.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("achievements", "../");
+    (async () => {
+      const user = await WONDER_DB.getCurrentUser();
+      const stats = WONDER_DB.computeStats(user);
+      document.getElementById("ach-main").innerHTML = `
+        <div class="section-header">
+          <div class="section-pill">🏆 Hall of Sky Legends</div>
+          <h1>Wonderland Achievement Wall</h1>
+        </div>
+        <div class="grid-3">
+          ${WONDERLAND_DATA.achievements.map(a => {
+            const unlocked = a.condition(stats);
+            return `<div class="glass-panel" style="text-align:center; border-color:${unlocked ? '#fde047' : 'rgba(255,255,255,0.15)'}; opacity:${unlocked ? 1 : 0.55};">
+              <div style="font-size:3rem;">${unlocked ? a.icon : '🔒'}</div>
+              <h3 style="color:#fde047;">${a.title}</h3>
+              <p style="color:#cbd5e1; margin:0.5rem 0 0.8rem;">${a.desc}</p>
+              <span class="age-pill ${unlocked ? 'kids' : 'teens'}">${unlocked ? '✨ Unlocked!' : 'Locked'}</span>
+            </div>`;
+          }).join("")}
+        </div>`;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play Challenge — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+
+  <main class="container page-transition">
+    <div id="game-header-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;"></div>
+
+    <div class="glass-panel" id="game-arena-box" style="min-height:360px; border-color:#38bdf8;">
+      <!-- Interactive mini-game renders here -->
+    </div>
+  </main>
+
+  <div id="wonderland-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/auth-db.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/games-engine.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("explore", "../");
+
+    const p = new URLSearchParams(window.location.search);
+    const islandId = p.get("island") || "wonder-world";
+    const isDaily = p.get("daily") === "1";
+
+    let island, game, levelObj, nextLevelUrl, returnIslandUrl;
+
+    if (islandId === "secret-wonderland") {
+      island = {
+        id: "secret-wonderland",
+        name: WONDERLAND_DATA.secretWonderland.name,
+        stampIcon: "🌌"
+      };
+      const secLvlKey = p.get("level") || "small";
+      levelObj = WONDERLAND_DATA.secretWonderland.levels.find(l => l.level === secLvlKey) || WONDERLAND_DATA.secretWonderland.levels[0];
+      game = { id: "secret-trial", name: levelObj.label, type: "quiz", ageGroup: "teenagers", desc: "Ultimate celestial challenge of Secret Wonderland!" };
+      returnIslandUrl = "secret.html";
+      const idx = WONDERLAND_DATA.secretWonderland.levels.findIndex(l => l.level === levelObj.level);
+      nextLevelUrl = idx < 2 ? `game.html?island=secret-wonderland&level=${WONDERLAND_DATA.secretWonderland.levels[idx + 1].level}` : null;
+    } else {
+      island = WONDERLAND_DATA.islands.find(i => i.id === islandId) || WONDERLAND_DATA.islands[0];
+      game = island.games.find(g => g.id === p.get("game")) || island.games[0];
+      levelObj = game.levels.find(l => l.level === p.get("level")) || game.levels[0];
+      returnIslandUrl = `island.html?id=${island.id}`;
+      const lvlIdx = game.levels.findIndex(l => l.level === levelObj.level);
+      nextLevelUrl = lvlIdx < game.levels.length - 1
+        ? `game.html?island=${island.id}&game=${game.id}&level=${game.levels[lvlIdx + 1].level}`
+        : null;
+    }
+
+    document.getElementById("game-header-bar").innerHTML = `
+      <div>
+        <span class="section-pill">${island.stampIcon} ${island.name} • ${levelObj.label}</span>
+        <h1 style="font-size:1.85rem; color:#fde047;">${game.name}</h1>
+      </div>
+      <div style="display:flex; gap:0.6rem;">
+        <button id="instant-demo-win" class="btn btn-glass" title="Quick-complete level for testing reward chest">⚡ Quick Complete (Demo)</button>
+        <a href="${returnIslandUrl}" class="btn btn-glass">← Exit to Island</a>
+      </div>
+    `;
+
+    const handleVictory = async () => {
+      const { islandMasterUnlocked } = await WONDER_DB.recordLevelCompletion({
+        islandId: island.id,
+        gameId: game.id,
+        levelKey: levelObj.level,
+        rewardId: levelObj.rewardId,
+        isDaily
+      });
+
+      WONDER_UI.showRewardCelebration({
+        rewardObj: levelObj,
+        islandId: island.id,
+        nextLevelUrl,
+        returnIslandUrl,
+        islandMasterUnlocked
+      });
+    };
+
+    document.getElementById("instant-demo-win").onclick = handleVictory;
+
+    GAME_ENGINE.renderGame({
+      island,
+      game,
+      levelObj,
+      container: document.getElementById("game-arena-box"),
+      onWin: handleVictory
+    });
+  </script>
+</body>
+</html>

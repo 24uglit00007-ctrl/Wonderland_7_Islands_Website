@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+  <main class="container page-transition">
+    <div class="glass-panel" style="max-width:500px; margin:1.5rem auto; border-color:#fde047;">
+      <h1 style="color:#fde047; text-align:center; margin-bottom:1rem;">✨ Create Explorer Account</h1>
+      <form id="signup-form">
+        <div class="form-group"><label>Explorer Name</label><input type="text" id="su-name" class="form-control" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="su-email" class="form-control" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="su-pass" class="form-control" required></div>
+        <div class="form-group"><label>Adventure Track</label>
+          <select id="su-age" class="form-control">
+            <option value="children">🧸 For Children (Ages 6–12)</option>
+            <option value="teenagers">🚀 For Teenagers (Ages 13–19)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Avatar</label>
+          <select id="su-avatar" class="form-control">
+            <option value="🧙‍♂️">🧙‍♂️ Sky Wizard</option><option value="🧚">🧚 Starlight Fairy</option>
+            <option value="🧑‍🚀">🧑‍🚀 Cosmic Ranger</option><option value="🐉">🐉 Friendly Dragon</option>
+          </select>
+        </div>
+        <p id="su-error" style="color:#fca5a5; font-weight:700; margin-bottom:0.8rem;"></p>
+        <button type="submit" class="btn btn-gold" style="width:100%;">🚀 Enter Wonderland</button>
+      </form>
+    </div>
+  </main>
+  <div id="wonderland-footer"></div>
+  <script src="../js/data.js"></script><script src="../js/auth-db.js"></script><script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("home", "../");
+    document.getElementById("signup-form").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await WONDER_DB.signUp({
+          name: document.getElementById("su-name").value,
+          email: document.getElementById("su-email").value,
+          password: document.getElementById("su-pass").value,
+          ageGroup: document.getElementById("su-age").value,
+          avatar: document.getElementById("su-avatar").value
+        });
+        window.location.href = "dashboard.html";
+      } catch (err) { document.getElementById("su-error").textContent = err.message; }
+    };
+  </script>
+</body>
+</html>

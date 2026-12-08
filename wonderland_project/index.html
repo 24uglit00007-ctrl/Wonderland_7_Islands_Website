@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wonderland — 7 Islands, Endless Adventures</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+
+  <main class="page-transition">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="section-pill">✨ Enter a Living 3D Visual Fantasy World ✨</div>
+      <h1 class="hero-title">Welcome to Wonderland</h1>
+      <p class="hero-tagline">7 Islands, Endless Adventures</p>
+      <p class="hero-intro">
+        Step beyond ordinary websites into a glowing sky realm of floating islands, enchanted castles, rainbow waterfalls, and starlight portals.
+        Designed with dedicated adventure tracks <strong>For Children</strong> and <strong>For Teenagers</strong>, every challenge you conquer unlocks
+        one of <strong>63+ magical treasures</strong> in your personal Wonder Passport!
+      </p>
+
+      <div class="hero-cta-group">
+        <a href="#world-map" class="btn btn-gold" style="font-size:1.12rem; padding:0.9rem 2rem;">🚀 Start Your Adventure</a>
+        <a href="pages/explore.html" class="btn btn-portal">🗺️ Explore All 7 Islands</a>
+        <a href="pages/passport.html" class="btn btn-glass">🎒 My Wonderland Collection</a>
+      </div>
+
+      <!-- Interactive 3D Floating Island World Map (Main Attraction) -->
+      <div id="world-map" class="world-map-stage">
+        <img src="assets/images/hero_map.png" alt="Wonderland 7 Floating Islands Interactive Map" class="world-map-bg">
+        <div class="map-hotspots-overlay" id="map-pins-container">
+          <!-- Populated dynamically with glowing portal pins for all 7 islands -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Children vs Teenagers Category Filter & Featured 7 Islands -->
+    <section class="container" id="featured-islands">
+      <div class="section-header">
+        <div class="section-pill">🌈 Tailored Adventures By Age & Skill</div>
+        <h2>Explore the 7 Magical Floating Islands</h2>
+        <p>Filter quests by age track or click any floating island to enter its multi-level games and earn unique relics.</p>
+
+        <div class="age-filter-bar">
+          <button class="age-tab active" data-age="all" onclick="filterIslands('all', this)">🌟 All Explorers</button>
+          <button class="age-tab" data-age="children" onclick="filterIslands('children', this)">🧸 For Children (Ages 6–12)</button>
+          <button class="age-tab" data-age="teenagers" onclick="filterIslands('teenagers', this)">🚀 For Teenagers (Ages 13–19)</button>
+        </div>
+      </div>
+
+      <div class="islands-grid" id="homepage-islands-grid"></div>
+    </section>
+
+    <!-- Daily Challenge & Secret Wonderland Teaser -->
+    <section class="container">
+      <div class="grid-2">
+        <div class="glass-panel" style="border-color:#fde047;">
+          <div class="section-pill">🔥 Daily Sky Mission</div>
+          <h3 style="font-size:1.75rem; color:#fde047; margin-bottom:0.6rem;">Today's Featured Quest</h3>
+          <p id="daily-mission-desc" style="color:#e2e8f0; line-height:1.6; margin-bottom:1.2rem;">
+            Loading today's magical island challenge...
+          </p>
+          <div style="display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center;">
+            <a id="daily-mission-btn" href="pages/explore.html" class="btn btn-gold">⚡ Accept Daily Mission</a>
+            <span id="daily-mission-badge" class="age-pill kids">Ready to Claim +150 Star Points</span>
+          </div>
+        </div>
+
+        <div class="glass-panel" style="border-color:#f472b6;">
+          <div class="section-pill">🌌 Mythic Endgame Realm</div>
+          <h3 style="font-size:1.75rem; color:#f9a8d4; margin-bottom:0.6rem;">Secret Wonderland Citadel</h3>
+          <p style="color:#e2e8f0; line-height:1.6; margin-bottom:1.2rem;">
+            Complete all levels across all <strong>7 Floating Islands</strong> to unlock the hidden 8th celestial realm featuring
+            3 legendary trials and the <strong>Eternal Crown of Wonderland</strong>!
+          </p>
+          <a href="pages/secret.html" class="btn btn-portal">🔮 Inspect Secret Portal</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rewards & Achievements Preview -->
+    <section class="container">
+      <div class="section-header">
+        <div class="section-pill">🎁 Magical Treasure Chests & Passport</div>
+        <h2>Rewards & Achievements Preview</h2>
+        <p>Every completed level opens a glowing treasure chest and adds a unique relic to your Wonder Passport.</p>
+      </div>
+
+      <div class="grid-3" id="rewards-preview-grid"></div>
+
+      <div style="text-align:center; margin-top:1.8rem;">
+        <a href="pages/passport.html" class="btn btn-gold">🛂 Open Full Wonder Passport & 63 Rewards</a>
+        <a href="pages/achievements.html" class="btn btn-glass" style="margin-left:0.6rem;">🏆 View Achievement Wall</a>
+      </div>
+    </section>
+
+    <!-- About Wonderland & Quick Contact Section -->
+    <section class="container">
+      <div class="grid-2">
+        <div class="glass-panel">
+          <div class="section-pill">🏰 About Wonderland</div>
+          <h3 style="font-size:1.65rem; margin-bottom:0.7rem;">Where Play Meets Imagination</h3>
+          <p style="color:#cbd5e1; line-height:1.65; margin-bottom:1rem;">
+            Wonderland transforms learning, creativity, music, science, and communication into an unforgettable journey across 7 floating islands.
+            Whether you are a child discovering your first Wisdom Star or a teenager conquering timed word sprints and public speaking stages,
+            every step celebrates your curiosity.
+          </p>
+          <a href="pages/about.html" class="btn btn-glass">✨ Read Our Full Story</a>
+        </div>
+
+        <div class="glass-panel">
+          <div class="section-pill">💌 Explorer Support</div>
+          <h3 style="font-size:1.65rem; margin-bottom:0.7rem;">Need Help on Your Quest?</h3>
+          <p style="color:#cbd5e1; line-height:1.65; margin-bottom:1rem;">
+            Have a question about island portals, your Wonder Passport stamps, or saving your progress across devices?
+            Send a message by sky-owl to our Wonderland Guardians!
+          </p>
+          <a href="pages/contact.html" class="btn btn-portal">🦉 Contact Wonderland Help</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="wonderland-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth-db.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("home", "");
+
+    // Populate interactive portal pins over the 3D World Map
+    const pinsContainer = document.getElementById("map-pins-container");
+    WONDERLAND_DATA.islands.forEach(island => {
+      const pin = document.createElement("a");
+      pin.href = `pages/island.html?id=${island.id}`;
+      pin.className = "island-portal-pin";
+      pin.style.top = island.mapPos.top;
+      pin.style.left = island.mapPos.left;
+      pin.innerHTML = `<span class="pin-pulse"></span> ${island.stampIcon} ${island.name}`;
+      pinsContainer.appendChild(pin);
+    });
+
+    // Render 7 Floating Islands with Children/Teenager Filtering
+    function renderHomepageIslands(ageFilter = "all") {
+      const grid = document.getElementById("homepage-islands-grid");
+      grid.innerHTML = "";
+      WONDERLAND_DATA.islands.forEach(island => {
+        const matchingGames = ageFilter === "all"
+          ? island.games
+          : island.games.filter(g => g.ageGroup === ageFilter || island.audience.includes(ageFilter));
+
+        if (ageFilter !== "all" && !island.games.some(g => g.ageGroup === ageFilter)) return;
+
+        const card = document.createElement("div");
+        card.className = "island-orb-card";
+        card.innerHTML = `
+          <div class="island-art-wrapper">
+            <span class="island-badge-num">Island ${island.number}</span>
+            <img src="${island.image}" alt="${island.name}">
+          </div>
+          <div style="margin-bottom:0.45rem;">
+            <span class="age-pill kids">🧸 For Children</span>
+            <span class="age-pill teens">🚀 For Teenagers</span>
+          </div>
+          <h3 style="font-size:1.5rem; color:#fde047;">${island.stampIcon} ${island.name}</h3>
+          <p style="font-size:0.88rem; color:#f9a8d4; font-weight:700; margin-bottom:0.5rem;">${island.subtitle}</p>
+          <p style="font-size:0.95rem; color:#e2e8f0; margin-bottom:1rem; line-height:1.5;">${island.description}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; justify-content:center; margin-bottom:1.1rem;">
+            ${matchingGames.map(g => `<span style="background:rgba(15,23,42,0.65); padding:0.3rem 0.7rem; border-radius:999px; font-size:0.8rem; border:1px solid rgba(255,255,255,0.18);">${g.icon} ${g.name}</span>`).join("")}
+          </div>
+          <a href="pages/island.html?id=${island.id}" class="btn btn-gold" style="width:100%;">✨ Enter ${island.name}</a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterIslands(age, btn) {
+      document.querySelectorAll(".age-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderHomepageIslands(age);
+    }
+
+    renderHomepageIslands("all");
+
+    // Setup Daily Mission deterministically based on calendar day
+    (async () => {
+      const dayIdx = new Date().getDate() % WONDERLAND_DATA.islands.length;
+      const dailyIsland = WONDERLAND_DATA.islands[dayIdx];
+      const dailyGame = dailyIsland.games[0];
+      document.getElementById("daily-mission-desc").innerHTML =
+        `Journey to <strong>${dailyIsland.name}</strong> and complete <strong>${dailyGame.name}</strong> to earn the <em>${dailyGame.levels[0].rewardName}</em> and your Daily Mission Star!`;
+      document.getElementById("daily-mission-btn").href =
+        `pages/game.html?island=${dailyIsland.id}&game=${dailyGame.id}&level=small&daily=1`;
+
+      const user = await WONDER_DB.getCurrentUser();
+      const stats = WONDER_DB.computeStats(user);
+      if (stats.dailyCompleted) {
+        document.getElementById("daily-mission-badge").textContent = "✅ Completed Today!";
+      }
+
+      // Rewards Preview (6 iconic relics)
+      const sampleRewards = getAllCatalogRewards().filter((_, i) => i % 9 === 0).slice(0, 6);
+      const prevGrid = document.getElementById("rewards-preview-grid");
+      prevGrid.innerHTML = sampleRewards.map(r => `
+        <div class="glass-panel" style="text-align:center;">
+          <div style="font-size:2.8rem; margin-bottom:0.5rem;">${r.icon}</div>
+          <h4 style="color:#fde047; font-size:1.2rem;">${r.name}</h4>
+          <p style="font-size:0.82rem; color:#f9a8d4; margin:0.25rem 0;">${r.islandName} • ${r.level}</p>
+          <p style="font-size:0.9rem; color:#cbd5e1;">${r.desc}</p>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

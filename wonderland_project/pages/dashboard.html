@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorer Dashboard — Wonderland</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div id="wonderland-navbar"></div>
+  <main class="container page-transition" id="dashboard-root"></main>
+  <div id="wonderland-footer"></div>
+  <script src="../js/data.js"></script>
+  <script src="../js/auth-db.js"></script>
+  <script src="../js/ui.js"></script>
+  <script>
+    WONDER_UI.initSharedLayout("dashboard", "../");
+    (async () => {
+      const user = await WONDER_DB.getCurrentUser();
+      const root = document.getElementById("dashboard-root");
+      if (!user || user.email === "guest@wonderland.magic") {
+        root.innerHTML = `
+          <div class="glass-panel" style="max-width:620px; margin:2rem auto; text-align:center;">
+            <div class="section-pill">✨ Explorer Portal</div>
+            <h1 style="color:#fde047; margin:0.6rem 0;">Sign In to Your Wonderland Dashboard</h1>
+            <p style="color:#cbd5e1; margin-bottom:1.4rem;">Create a free explorer account to permanently save your 7-island progress, Wonder Passport stamps, avatar accessories, and 63+ magical treasures.</p>
+            <div style="display:flex; gap:1rem; justify-content:center;">
+              <a href="signup.html" class="btn btn-gold">🚀 Create Explorer Account</a>
+              <a href="login.html" class="btn btn-portal">🔑 Login</a>
+            </div>
+          </div>`;
+        return;
+      }
+      const stats = WONDER_DB.computeStats(user);
+      root.innerHTML = `
+        <div class="glass-panel" style="margin-bottom:2rem; border-color:#fde047;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
+            <div style="display:flex; align-items:center; gap:1.2rem;">
+              <div style="width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,#fbbf24,#ec4899); display:grid; place-items:center; font-size:2.8rem; position:relative;">
+                ${user.avatar || "🧙‍♂️"}
+                <span style="position:absolute; top:-10px; right:-6px; font-size:1.6rem;">${user.accessory || "🧢"}</span>
+              </div>
+              <div>
+                <span class="age-pill ${user.ageGroup === 'children' ? 'kids' : 'teens'}">${user.ageGroup === 'children' ? '🧸 Children Track' : '🚀 Teenager Track'}</span>
+                <h1 style="font-size:2rem; color:#fde047;">Welcome back, ${user.name}!</h1>
+                <p style="color:#cbd5e1;">⭐ ${stats.points} Star Points • 🎁 ${stats.unlockedRewardsCount} Relics • 🛂 ${stats.stampsCount}/7 Stamps</p>
+              </div>
+            </div>
+            <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+              <button onclick="WONDER_UI.surpriseMe('../')" class="btn btn-portal">🎲 Surprise Me</button>
+              <a href="profile.html" class="btn btn-glass">🪄 Customize Avatar</a>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:2rem;">
+          <div class="glass-panel">
+            <h3 style="color:#fde047;">🔥 Daily Mission</h3>
+            <p style="color:#cbd5e1; margin:0.5rem 0 1rem;">${stats.dailyCompleted ? "✅ Completed today!" : "Complete today's featured quest for +150 bonus Star Points!"}</p>
+            <a href="../index.html#featured-islands" class="btn btn-gold">⚡ Go to Daily Quest</a>
+          </div>
+          <div class="glass-panel">
+            <h3 style="color:#f9a8d4;">🎒 My Wonderland Collection</h3>
+            <p style="color:#cbd5e1; margin:0.5rem 0 1rem;">Discovered <strong>${stats.unlockedRewardsCount}</strong> magical treasures.</p>
+            <a href="passport.html" class="btn btn-portal">View All 63 Rewards</a>
+          </div>
+          <div class="glass-panel">
+            <h3 style="color:#38bdf8;">🌌 Secret Wonderland</h3>
+            <p style="color:#cbd5e1; margin:0.5rem 0 1rem;">${stats.secretUnlocked ? "✨ UNLOCKED!" : `Master all 7 islands (${stats.masteredIslandsCount}/7) to unlock.`}</p>
+            <a href="secret.html" class="btn btn-glass">Inspect Secret Portal</a>
+          </div>
+        </div>
+        <div class="glass-panel" style="margin-bottom:2rem;">
+          <h2 style="color:#fde047; margin-bottom:1rem;">🗺️ 7 Islands Progress Overview</h2>
+          <div class="grid-2">
+            ${WONDERLAND_DATA.islands.map(isl => {
+              const total = isl.games.reduce((a, g) => a + g.levels.length, 0);
+              const done = isl.games.reduce((a, g) => a + g.levels.filter(l => user.completedLevels[`${g.id}:${l.level}`]).length, 0);
+              const pct = Math.round((done / total) * 100);
+              return `
+                <div style="background:rgba(15,23,42,0.55); padding:1rem 1.2rem; border-radius:22px; border:1px solid rgba(255,255,255,0.16);">
+                  <div style="display:flex; justify-content:space-between;"><strong>${isl.stampIcon} ${isl.name}</strong><span style="color:#fde047;">${done}/${total} (${pct}%)</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                  <a href="island.html?id=${isl.id}" style="color:#38bdf8; font-size:0.88rem; text-decoration:none;">Explore →</a>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="glass-panel">
+          <h2 style="color:#fde047; margin-bottom:0.8rem;">🧢 Unlocked Avatar Accessories</h2>
+          <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+            ${WONDERLAND_DATA.avatarAccessories.map(acc => {
+              const unlocked = stats.unlockedRewardsCount >= acc.minRewards;
+              return `<div style="padding:0.9rem 1.2rem; border-radius:20px; border:1px solid ${unlocked ? '#fde047' : 'rgba(255,255,255,0.15)'}; opacity:${unlocked ? 1 : 0.45}; text-align:center;">
+                <div style="font-size:2rem;">${acc.icon}</div><div style="font-weight:700;">${acc.name}</div>
+                <div style="font-size:0.75rem; color:#cbd5e1;">${unlocked ? "Unlocked" : `Requires ${acc.minRewards} Relics`}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+    })();
+  </script>
+</body>
+</html>
